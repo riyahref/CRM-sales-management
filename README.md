@@ -38,7 +38,7 @@ A full-stack, enterprise-grade B2B Sales Management platform designed for sales 
 ## 🗄️ Database Architecture & Diagrams
 
 The system architecture and database ER diagrams are checked in directly to the repository:
-- Documentation file: [`ARCHITECTURE_AND_ER_DIAGRAMS.md`](./ARCHITECTURE_AND_ER_DIAGRAMS.md)
+- Documentation file: [`docs/ARCHITECTURE_AND_ER_DIAGRAMS.md`](./docs/ARCHITECTURE_AND_ER_DIAGRAMS.md) (product and API specs are in [`docs/`](./docs))
 
 ---
 
