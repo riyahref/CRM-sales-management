@@ -21,9 +21,9 @@ A full-stack, enterprise-grade B2B Sales Management platform designed for sales 
 
 ### Backend
 - **Core**: Node.js, Express.js (v4), TypeScript
-- **Database & ORM**: PostgreSQL / SQLite, Prisma ORM (v5)
+- **Database & ORM**: PostgreSQL, Prisma ORM (v5)
 - **Validation**: Zod (schema-driven validation at HTTP boundary)
-- **Authentication & Security**: JSON Web Tokens (`jsonwebtoken`), `bcryptjs` password hashing, custom RBAC middleware
+- **Authentication & Security**: JSON Web Tokens (`jsonwebtoken`), `bcrypt` password hashing, custom RBAC middleware
 - **Testing**: Jest, Supertest
 
 ### Frontend
@@ -38,7 +38,7 @@ A full-stack, enterprise-grade B2B Sales Management platform designed for sales 
 ## 🗄️ Database Architecture & Diagrams
 
 The system architecture and database ER diagrams are checked in directly to the repository:
-- Documentation file: [`ARCHITECTURE_AND_ER_DIAGRAMS.md`](./ARCHITECTURE_AND_ER_DIAGRAMS.md)
+- Documentation file: [`docs/ARCHITECTURE_AND_ER_DIAGRAMS.md`](./docs/ARCHITECTURE_AND_ER_DIAGRAMS.md) (product and API specs are in [`docs/`](./docs))
 
 ---
 
@@ -46,16 +46,17 @@ The system architecture and database ER diagrams are checked in directly to the 
 
 ### Backend (`backend/.env`)
 ```env
-PORT=5000
-DATABASE_URL="file:./dev.db"   # Or postgresql://user:password@localhost:5432/ridgeline_crm
-JWT_SECRET="super-secret-jwt-key-change-in-production"
+PORT=4000
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/ridgeline_crm"
+JWT_SECRET="change-me-to-a-long-random-string"
 JWT_EXPIRES_IN="24h"
 NODE_ENV="development"
+FRONTEND_URL="http://localhost:5173"
 ```
 
 ### Frontend (`frontend/.env`)
 ```env
-VITE_API_BASE_URL="http://localhost:5000/api/v1"
+VITE_API_URL="http://localhost:4000/api/v1"
 ```
 
 ---
@@ -65,6 +66,10 @@ VITE_API_BASE_URL="http://localhost:5000/api/v1"
 ### 1. Prerequisites
 - Node.js (v18+ or v20+)
 - npm (v9+)
+- PostgreSQL 14+. The quickest way is Docker:
+  ```bash
+  docker run -d --name crm-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ridgeline_crm -p 5432:5432 postgres:16
+  ```
 
 ### 2. Backend Setup & Database Seeding
 ```bash
@@ -74,13 +79,16 @@ cd backend
 # Install dependencies
 npm install
 
-# Push database schema (SQLite / PostgreSQL)
-npx prisma db push
+# Copy env and point DATABASE_URL at your Postgres
+cp .env.example .env
+
+# Apply migrations
+npm run prisma:deploy
 
 # Seed initial users, leads, opportunities, and activities
-npm run seed
+npm run prisma:seed
 
-# Start development backend server (port 5000)
+# Start development backend server (port 4000)
 npm run dev
 ```
 
@@ -91,6 +99,9 @@ cd frontend
 
 # Install dependencies
 npm install
+
+# Point the app at the local API
+echo VITE_API_URL=http://localhost:4000/api/v1 > .env
 
 # Start Vite dev server (port 5173)
 npm run dev
@@ -121,7 +132,7 @@ All seeded test accounts share password: `password123`
 cd backend
 npm test
 ```
-*Executes all 6 integration test suites (40 test cases) covering Auth, Leads, Conversion, Opportunities, Customers, and Dashboard.*
+*Executes all 6 integration test suites (40 test cases) covering Auth, Leads, Conversion, Opportunities, Customers, and Dashboard. Needs a running Postgres (`DATABASE_URL`), migrated and seeded as above.*
 
 ### 2. Frontend Code Quality Audit (ESLint + TypeScript Typecheck)
 ```bash
